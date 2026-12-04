@@ -19,7 +19,7 @@ $(ENV_FILE):
 	case "$$port" in ''|*[!0-9]*) echo "Port must be a number"; exit 1;; esac; \
 	if [ "$$port" -lt 1 ] || [ "$$port" -gt 65535 ]; then echo "Port must be 1-65535"; exit 1; fi; \
 	xdg=$${XDG_RUNTIME_DIR:-/run/user/$$(id -u)}; \
-	printf 'TRAEFIK_HTTP_PORT=%s\nXDG_RUNTIME_DIR=%s\nDOCKER_SOCKET=%s/docker.sock\n' "$$port" "$$xdg" "$$xdg" > $@; \
+	printf 'TRAEFIK_HTTP_PORT=%s\nTRAEFIK_METRICS_PORT=9100\nXDG_RUNTIME_DIR=%s\nDOCKER_SOCKET=%s/docker.sock\n' "$$port" "$$xdg" "$$xdg" > $@; \
 	echo "Wrote $@"
 
 setup: ## Re-create .env (overwrites it and asks for the port again)
@@ -35,7 +35,8 @@ check: $(ENV_FILE) ## Verify the Docker socket from .env exists
 
 start: check ## Start Traefik in the background
 	docker compose up -d
-	@set -a; . ./$(ENV_FILE); set +a; echo "Traefik is listening on http://localhost:$$TRAEFIK_HTTP_PORT"
+	@set -a; . ./$(ENV_FILE); set +a; echo "Traefik is listening on http://localhost:$$TRAEFIK_HTTP_PORT"; \
+	echo "Metrics: http://127.0.0.1:$${TRAEFIK_METRICS_PORT:-9100}/metrics"
 
 up: start ## Same as start
 

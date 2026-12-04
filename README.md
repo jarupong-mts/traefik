@@ -32,6 +32,16 @@ projects stay attached. Run `make help` for all targets.
 
 The Compose file creates the external-to-other-projects network `proxy`.
 
+## Metrics
+
+Traefik exposes Prometheus metrics on a separate entrypoint, port `9100`, not
+on the public port:
+
+- From this host: `curl http://127.0.0.1:9100/metrics`. It is bound to
+  `127.0.0.1` only, so no firewall rule is needed. Change the host port with
+  `TRAEFIK_METRICS_PORT` in `.env`.
+- From a Prometheus container on the `proxy` network: scrape `traefik:9100`.
+
 ## Join this gateway from another Compose project
 
 ```yaml
